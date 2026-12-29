@@ -3655,6 +3655,18 @@ class DreameVacuumDevice:
                 DreameVacuumProperty.FAULTS,
             ]
 
+        # LOCAL PATCH 2026-12-29: cloud push is silent -> poll full status every 60 s
+        _q_now = time.monotonic()
+        if (
+            self._protocol.dreame_cloud
+            and _q_now - max(self._push_time.values(), default=0) > 60
+            and _q_now - getattr(self, "_quiet_poll_time", 0) >= 60
+        ):
+            self._quiet_poll_time = _q_now
+            properties = list(dict.fromkeys(list(properties) + list(READ_ONLY_PROPERTIES)
+                                            + [DreameVacuumProperty.CLEANED_AREA, DreameVacuumProperty.CLEANING_TIME]))
+            force_request_properties = True
+
         try:
             if self._protocol.dreame_cloud and (not self.device_connected or not self.cloud_connected):
                 force_request_properties = True

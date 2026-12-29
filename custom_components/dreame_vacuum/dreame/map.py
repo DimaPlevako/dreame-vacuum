@@ -1509,7 +1509,8 @@ class DreameMapVacuumMapManager:
                             "Need map request: %.2f",
                             time.time() - (self._map_data.last_updated),
                         )
-                        self._request_map()
+                        # LOCAL PATCH 2026-12-29: push is silent -> fetch map via I-map response
+                        self._request_i_map()
                     else:
                         self._request_current_map()
             elif self._connected:
